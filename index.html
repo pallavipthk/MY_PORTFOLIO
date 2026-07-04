@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pallavi Rakesh Pathak - Premium Portfolio</title>
+  
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0c0f1a;
+    }
+  </style>
+
+  <!-- Global Error Logger -->
+  <script>
+    window.addEventListener('error', function(event) {
+      const fallback = document.getElementById('loading-fallback');
+      if (fallback) {
+        fallback.innerHTML = `
+          <div style="border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05); padding: 28px; border-radius: 16px; max-width: 600px; text-align: left; font-family: system-ui, sans-serif;">
+            <h2 style="color: #ef4444; margin: 0 0 10px 0; font-weight: 800; font-size: 22px;">Runtime Script Error</h2>
+            <p style="line-height: 1.5; font-size: 14.5px; color: #94a3b8; margin: 0 0 15px 0;">
+              An error occurred during compilation or script execution in your browser:
+            </p>
+            <div style="background: rgba(0,0,0,0.4); padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; color: #f8fafc; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); overflow-x: auto; white-space: pre-wrap; word-break: break-all;">
+              Error: ${event.message}<br/>
+              File: ${event.filename || 'inline script'}<br/>
+              Line: ${event.lineno}:${event.colno}
+            </div>
+            <p style="font-size: 13.5px; color: #64748b; margin: 0;">
+              Please check the browser console (F12) for the full stack trace.
+            </p>
+          </div>
+        `;
+      }
+    });
+
+    window.addEventListener('unhandledrejection', function(event) {
+      const fallback = document.getElementById('loading-fallback');
+      if (fallback) {
+        fallback.innerHTML = `
+          <div style="border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05); padding: 28px; border-radius: 16px; max-width: 600px; text-align: left; font-family: system-ui, sans-serif;">
+            <h2 style="color: #ef4444; margin: 0 0 10px 0; font-weight: 800; font-size: 22px;">Unhandled Promise Rejection</h2>
+            <p style="line-height: 1.5; font-size: 14.5px; color: #94a3b8; margin: 0 0 15px 0;">
+              A promise rejection occurred during execution:
+            </p>
+            <div style="background: rgba(0,0,0,0.4); padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; color: #f8fafc; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); overflow-x: auto; white-space: pre-wrap;">
+              Reason: ${event.reason ? (event.reason.message || event.reason) : 'Unknown reason'}
+            </div>
+          </div>
+        `;
+      }
+    });
+  </script>
+
+  <!-- Load Babel Standalone for in-browser transpilation of JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Import map for modern ESM resolution via browser -->
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+        "react-dom": "https://esm.sh/react-dom@18.2.0",
+        "lucide-react": "https://esm.sh/lucide-react@0.344.0"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="root">
+    <!-- Fallback screen during loading or CORS blocks -->
+    <div id="loading-fallback" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: system-ui, -apple-system, sans-serif; color: #94a3b8; background-color: #0c0f1a; text-align: center; padding: 24px; box-sizing: border-box;">
+      <h2 style="color: #f8fafc; margin-bottom: 8px; font-weight: 800; font-size: 24px;">Loading Premium Portfolio...</h2>
+      <p style="max-width: 500px; line-height: 1.5; font-size: 14px; color: #64748b; margin: 0;">Compiling React code and downloading vector icons. Please wait a moment.</p>
+    </div>
+  </div>
+
+  <script>
+    // Fetch and compile Portfolio.jsx directly in the browser
+    fetch('./Portfolio.jsx?t=' + Date.now())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('HTTP error! Status: ' + response.status);
+        }
+        return response.text();
+      })
+      .then(text => {
+        // Compile the JSX code using Babel with the 'classic' JSX runtime
+        const compiled = Babel.transform(text, {
+          presets: [
+            ['react', { runtime: 'classic' }]
+          ]
+        }).code;
+
+        // Append a mounting script to the bottom of the compiled module
+        const scriptCode = compiled + `
+          import ReactDOM from 'react-dom';
+          const container = document.getElementById('root');
+          const root = ReactDOM.createRoot(container);
+          root.render(React.createElement(Portfolio));
+        `;
+
+        // Inject the compiled script as an ES module so the browser resolves packages
+        const script = document.createElement('script');
+        script.type = 'module';
+        script.textContent = scriptCode;
+        document.body.appendChild(script);
+      })
+      .catch(err => {
+        console.error("Failed to load or compile Portfolio:", err);
+        const fallback = document.getElementById('loading-fallback');
+        if (fallback) {
+          fallback.innerHTML = `
+            <div style="border: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.05); padding: 28px; border-radius: 16px; max-width: 500px; font-family: system-ui, sans-serif;">
+              <h2 style="color: #ef4444; margin: 0 0 10px 0; font-weight: 800; font-size: 22px;">Local Server Required</h2>
+              <p style="line-height: 1.6; font-size: 14.5px; color: #94a3b8; margin: 0 0 20px 0; text-align: left;">
+                This React portfolio uses modern ES Modules and dynamic compilation. Browsers block file access over the local <code>file://</code> protocol.
+              </p>
+              <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; text-align: left; font-family: monospace; font-size: 13px; color: #34d399; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05)">
+                # Serve the directory locally:<br/>
+                python -m http.server 8000
+              </div>
+              <p style="font-size: 13.5px; color: #64748b; margin: 0; text-align: left;">
+                Then navigate to: <a href="http://localhost:8000" style="color: #5eead4; text-decoration: underline; font-weight: 600;">http://localhost:8000</a>
+              </p>
+            </div>
+          `;
+        }
+      });
+  </script>
+</body>
+</html>
